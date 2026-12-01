@@ -268,7 +268,7 @@ var RAINBOW = [
     fact:'🌸 Lavender and lilac flowers are Violet!' },
 ];
 
-var TOTAL = 9;
+var TOTAL = 12;
 
 // Each scenario: n = how many rainbow colours to show (from index 0),
 // gapIdx = which position is the "?", wrongs = wrong colour names (must not include answer)
@@ -338,11 +338,11 @@ function rbByName(name) {
 var round = 0, score = 0, locked = false, currentQ = null, roundPlan = [];
 
 function buildPlan() {
-  return shuffle(EASY).slice(0,3)
-    .concat(shuffle(MEDIUM).slice(0,3))
-    .concat(shuffle(HARD).slice(0,3));
+  return shuffle(EASY).slice(0,4)
+    .concat(shuffle(MEDIUM).slice(0,4))
+    .concat(shuffle(HARD).slice(0,4));
 }
-function getTierIdx(r) { return r <= 3 ? 0 : r <= 6 ? 1 : 2; }
+function getTierIdx(r) { return r <= 4 ? 0 : r <= 8 ? 1 : 2; }
 
 // ── Background icons ───────────────────────────────────────────────────────────
 (function initBg() {
@@ -548,7 +548,7 @@ function sparkleBurst(btn) {
   var cy = r.top  + r.height / 2;
   var ems  = ['✨','💫','⭐','🌈','🌟','🔴','🟠','🌟','🟢','💙','💜','🔮','👑','🌸','💎','🎉','🌺','💖','🎀','🦋','🌈','⭐'];
   var cols = ['#ef5350','#ff9800','#fdd835','#4caf50','#1e88e5','#7c4dff','#e040fb','#fff','#ffd700'];
-  for (var i = 0; i < 22; i++) {
+  for (var i = 0; i < 26; i++) {
     var el = document.createElement('div');
     el.className = 'sp';
     el.textContent = ems[i % ems.length];
@@ -556,7 +556,7 @@ function sparkleBurst(btn) {
     document.body.appendChild(el);
     setTimeout(function(e) { return function() { e.remove(); }; }(el), 900);
   }
-  for (var j = 0; j < 22; j++) {
+  for (var j = 0; j < 24; j++) {
     var dot = document.createElement('div');
     dot.className = 'sp-dot';
     var a    = Math.random() * Math.PI * 2;

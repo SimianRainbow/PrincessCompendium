@@ -962,12 +962,12 @@
   {
     "id": "081-rainbow-bridge",
     "title": "Princess Rainbow",
-    "description": "Fill in the missing rainbow colour! Easy: Red-Orange-Yellow, Medium: 5 colours, Hard: the full ROYGBIV rainbow. Celebrate overlay shows the full rainbow with the found colour highlighted. 9 rounds across 3 tiers.",
+    "description": "Fill in the missing rainbow colour! Easy: Red-Orange-Yellow, Medium: 5 colours, Hard: the full ROYGBIV rainbow. Celebrate overlay shows the full rainbow with the found colour highlighted. 12 rounds across 3 tiers.",
     "icon": "\ud83c\udf08",
     "ageMin": 3,
     "ageMax": 6,
     "skill": "rainbow colour order \u2014 ROYGBIV sequence",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "category": "colours-shapes",
     "path": "games/081-rainbow-bridge/index.html"
   },
@@ -1138,5 +1138,17 @@
     "version": "1.0.0",
     "category": "numbers",
     "path": "games/095-number-line-quest/index.html"
+  },
+  {
+    "id": "096-princess-graphs",
+    "title": "Princess Charts",
+    "description": "Read the princess pictograph! Who has MORE flowers? Who has the MOST stars? How many gems does Belle have? Easy: 2-row compare, Medium: 3-row count, Hard: 4-row + how many more. 12 rounds across 3 tiers.",
+    "icon": "\ud83d\udcca",
+    "ageMin": 3,
+    "ageMax": 6,
+    "skill": "reading pictographs and simple data charts",
+    "version": "1.0.0",
+    "category": "numbers",
+    "path": "games/096-princess-graphs/index.html"
   }
 ]
