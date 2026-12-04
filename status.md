@@ -1,9 +1,9 @@
 # Princess Compendium — Status
 
 ## Last update run
-Date: 2026-12-01
-- Improved: `081-rainbow-bridge` → v1.1.0 (rounds 9→12 (4/tier), fixed getTierIdx for 12 rounds, sparkle 22+22→26+24, buildPlan picks 4 per tier)
-- Added: `096-princess-graphs` — "Princess Charts 📊" teaching reading pictographs/simple data charts; horizontal emoji pictograph rows; Easy 2-row MORE/FEWER (2 choices), Medium 3-row MOST/FEWEST+count (3-4 choices), Hard 4-row MOST/FEWEST + HOW MANY MORE (4 choices); 12 rounds across 3 tiers
+Date: 2026-12-04
+- Improved: `084-royal-blends` → v1.1.0 (pool 8→10 per tier, rounds 18→24 (8/tier), sparkle dots 26→28 + emoji 14→16, bg gems 18→20; added BLANKET/FLUTE/GRIN/TROPHY/DRINK/SWING words)
+- Added: `097-fair-shares` — "Fair Shares 🍰" teaching equal sharing / basic division; show treat grid + friend emojis, tap how many each friend gets; Easy 2 friends (÷2), Medium 3 friends (÷3), Hard 4 friends (÷4); 18 rounds across 3 tiers
 
 ## Improvement history
 
@@ -87,6 +87,7 @@ Date: 2026-12-01
 | 2026-11-25 | 077-princess-tally | Hard pool 5→8 items [3-10], rounds 9→12 (4/tier), sparkle dots 20→22 + emojis 10→12, bg floaters 12→14 | 1.1.0 |
 | 2026-11-28 | 078-place-value-palace | Pool 6→8 per tier (random 4), rounds 9→12 (4/tier), fixed getTierIdx for 12 rounds, sparkle 22+20→26+22, win score uses TOTAL | 1.1.0 |
 | 2026-12-01 | 081-rainbow-bridge | Rounds 9→12 (4/tier), getTierIdx fixed (r<=4/8), sparkle 22+22→26+24, buildPlan picks 4 per tier | 1.1.0 |
+| 2026-12-04 | 084-royal-blends | Pool 8→10 per tier, rounds 18→24 (8/tier), sparkle dots 26→28 + emoji 14→16, bg gems 18→20, 6 new words | 1.1.0 |
 
 ## Games due for improvement (all at v1.0.0)
 
@@ -176,6 +177,7 @@ See `CLAUDE.md` for the full prioritised list. Top 3 to build next:
 57. **Long vowel sounds (A/E/I/O/U — magic e and vowel teams)** — ✅ covered by `094-magic-vowels`
 58. **Number line and ordering (finding the missing number in a sequence)** — ✅ covered by `095-number-line-quest`
 59. **Reading pictographs and simple data charts** — ✅ covered by `096-princess-graphs`
+60. **Equal sharing / basic division concepts** — ✅ covered by `097-fair-shares`
 
 ## Next game ID
-`097-<slug>`
+`098-<slug>`

@@ -998,12 +998,12 @@
   {
     "id": "084-royal-blends",
     "title": "Blend Magic",
-    "description": "Tap the picture whose name starts with the magic consonant blend! BL/CL/FL (Easy) \u2192 GR/ST/TR (Medium) \u2192 DR/SN/SW (Hard). 18 rounds, 8-word pool per tier, phonics facts on every correct answer.",
+    "description": "Tap the picture whose name starts with the magic consonant blend! BL/CL/FL (Easy) \u2192 GR/ST/TR (Medium) \u2192 DR/SN/SW (Hard). 24 rounds (8 per tier), 10-word pool per tier, phonics facts on every correct answer.",
     "icon": "\ud83e\ude84",
     "ageMin": 3,
     "ageMax": 6,
     "skill": "consonant blend recognition (phonics)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "category": "letters",
     "path": "games/084-royal-blends/index.html"
   },
@@ -1150,5 +1150,17 @@
     "version": "1.0.0",
     "category": "numbers",
     "path": "games/096-princess-graphs/index.html"
+  },
+  {
+    "id": "097-fair-shares",
+    "title": "Fair Shares",
+    "description": "Help Princess share her royal treats equally! See the total and the number of friends, then tap how many each one gets \u2014 learn equal sharing and basic division across 3 tiers, 18 rounds.",
+    "icon": "\ud83c\udf70",
+    "ageMin": 3,
+    "ageMax": 6,
+    "skill": "equal sharing \u2014 basic division concepts",
+    "version": "1.0.0",
+    "category": "numbers",
+    "path": "games/097-fair-shares/index.html"
   }
 ]

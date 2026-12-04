@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Fair Shares 🍰</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{
+      min-height:100vh;
+      background:linear-gradient(160deg,#1a0040 0%,#6a1b9a 50%,#e91e63 100%);
+      font-family:'Fredoka One',Georgia,serif;
+      display:flex;flex-direction:column;align-items:center;
+      overflow:hidden;user-select:none;touch-action:manipulation;
+      padding-bottom:12px;
+    }
+
+    .bg-gem{position:fixed;pointer-events:none;animation:bgFloat linear infinite;opacity:.08;font-size:clamp(14px,3.5vw,22px);z-index:0;}
+    @keyframes bgFloat{0%{transform:translateY(110vh) rotate(0deg)}100%{transform:translateY(-15vh) rotate(360deg)}}
+
+    #header{
+      width:100%;display:flex;justify-content:space-between;align-items:center;
+      padding:clamp(10px,2.5vw,16px) clamp(14px,4vw,22px) 0;
+      flex-shrink:0;position:relative;z-index:1;
+    }
+    #tier-badge{font-size:clamp(13px,3.2vw,17px);padding:5px 14px;border-radius:20px;font-weight:bold;border:2px solid rgba(255,255,255,.38);}
+    .tier-easy  {background:linear-gradient(135deg,#66bb6a,#2e7d32);color:#fff;}
+    .tier-medium{background:linear-gradient(135deg,#ffca28,#f57f17);color:#3e2000;}
+    .tier-hard  {background:linear-gradient(135deg,#ce93d8,#6a1b9a);color:#fff;}
+    #score-label{font-size:clamp(16px,4vw,22px);color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,.6);}
+    #round-label{font-size:clamp(13px,3.2vw,17px);color:rgba(255,255,255,.85);}
+
+    #progress-track{
+      width:calc(100% - clamp(28px,7vw,44px));height:7px;
+      background:rgba(255,255,255,.15);border-radius:99px;
+      margin:clamp(5px,1.5vw,9px) auto 0;overflow:hidden;
+      position:relative;z-index:1;
+    }
+    #progress-fill{height:100%;background:linear-gradient(90deg,#ffd700,#e040fb);border-radius:99px;transition:width .4s ease;width:0%;box-shadow:0 0 8px rgba(255,215,0,.45);}
+
+    #prompt{
+      font-size:clamp(15px,3.8vw,21px);color:#fff;
+      text-shadow:0 2px 8px rgba(0,0,0,.55);
+      text-align:center;padding:clamp(5px,1.2vw,8px) 16px clamp(3px,.8vw,5px);
+      flex-shrink:0;position:relative;z-index:1;line-height:1.25;
+    }
+
+    #main-card{
+      background:rgba(255,255,255,.12);
+      border:3px solid rgba(255,215,0,.45);
+      border-radius:28px;
+      padding:clamp(8px,2vw,14px) clamp(12px,3vw,20px);
+      display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vw,9px);
+      width:clamp(260px,88vw,370px);
+      box-shadow:0 8px 32px rgba(0,0,0,.4);
+      position:relative;z-index:1;
+      flex-shrink:0;
+    }
+    #treat-label{font-size:clamp(14px,3.5vw,19px);color:#ffd700;letter-spacing:.05em;text-align:center;}
+    #treat-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:290px;}
+    .treat-item{line-height:1;display:block;}
+    #divider-row{font-size:clamp(13px,3.2vw,17px);color:rgba(255,255,255,.75);text-align:center;}
+    #friends-row{display:flex;justify-content:center;gap:clamp(6px,1.8vw,12px);flex-wrap:wrap;}
+    .friend-em{font-size:clamp(26px,6.5vw,38px);line-height:1;}
+
+    #choices{
+      display:flex;gap:clamp(8px,2.5vw,16px);
+      width:clamp(260px,88vw,370px);
+      justify-content:center;
+      flex-shrink:0;position:relative;z-index:1;
+      margin-top:clamp(6px,1.5vw,10px);
+    }
+    .choice-btn{
+      flex:1;min-height:100px;
+      border-radius:22px;border:3px solid rgba(255,255,255,.35);
+      background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08));
+      color:#fff;cursor:pointer;touch-action:manipulation;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:4px;box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.2);
+      transition:transform .12s;padding:8px 4px;
+    }
+    .choice-btn:active{transform:scale(.91);}
+    .choice-num{font-size:clamp(28px,7.5vw,46px);color:#ffd700;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+    .choice-each{font-size:clamp(10px,2.5vw,13px);color:rgba(255,255,255,.8);}
+    .choice-btn.correct{border-color:#ffd700;background:linear-gradient(135deg,rgba(255,215,0,.4),rgba(255,140,0,.2));animation:correctPop .55s ease-out;}
+    .choice-btn.wrong  {animation:wobble .45s ease-out;border-color:rgba(255,80,80,.7);}
+    @keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 40px rgba(255,215,0,.85)}100%{transform:scale(1)}}
+    @keyframes wobble{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}60%{transform:translateX(12px)}80%{transform:translateX(-6px)}}
+
+    .sp{position:fixed;pointer-events:none;z-index:50;border-radius:50%;animation:sparkOut .75s ease-out forwards;}
+    @keyframes sparkOut{0%{transform:scale(0);opacity:1}100%{transform:scale(1.6);opacity:0}}
+    .sp-em{position:fixed;pointer-events:none;z-index:51;animation:spFloat .9s ease-out forwards;}
+    @keyframes spFloat{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-90px) scale(0);opacity:0}}
+
+    .overlay{
+      position:fixed;inset:0;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      z-index:99;opacity:0;pointer-events:none;transition:opacity .35s;
+      padding:24px 20px;background:rgba(10,0,40,.93);
+    }
+    .overlay.show{opacity:1;pointer-events:all;}
+    .ov-emoji{font-size:clamp(52px,14vw,90px);}
+    .ov-title{font-size:clamp(22px,6vw,38px);color:#ffd700;text-align:center;line-height:1.2;}
+    .ov-sub  {font-size:clamp(15px,3.8vw,22px);color:#f8bbd0;text-align:center;max-width:320px;line-height:1.35;}
+    .ov-fact {font-size:clamp(13px,3.4vw,18px);color:#b39ddb;text-align:center;max-width:340px;line-height:1.45;}
+    .btn-next{
+      padding:clamp(14px,4vw,20px) clamp(32px,8vw,54px);font-size:clamp(18px,5vw,26px);
+      border-radius:50px;border:none;background:linear-gradient(135deg,#ffd700,#ff8c00);
+      color:#5d2e00;font-family:inherit;cursor:pointer;min-height:64px;min-width:180px;
+      box-shadow:0 4px 18px rgba(255,180,0,.5);touch-action:manipulation;
+    }
+    .cf{position:fixed;pointer-events:none;z-index:100;border-radius:3px;animation:cfFall linear forwards;}
+    @keyframes cfFall{0%{top:-20px;opacity:1;transform:rotate(0)}100%{top:110vh;opacity:.2;transform:rotate(720deg)}}
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div id="tier-badge" class="tier-easy">🌱 Easy</div>
+  <div id="score-label">⭐ 0</div>
+  <div id="round-label">1 / 18</div>
+</div>
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<div id="prompt">How many does each princess get? 🍰</div>
+
+<div id="main-card">
+  <div id="treat-label">Share equally!</div>
+  <div id="treat-grid"></div>
+  <div id="divider-row">shared between</div>
+  <div id="friends-row"></div>
+</div>
+
+<div id="choices">
+  <button class="choice-btn" id="opt-0"><div class="choice-num">2</div><div class="choice-each">each</div></button>
+  <button class="choice-btn" id="opt-1"><div class="choice-num">3</div><div class="choice-each">each</div></button>
+  <button class="choice-btn" id="opt-2"><div class="choice-num">4</div><div class="choice-each">each</div></button>
+</div>
+
+<div class="overlay" id="cel-overlay">
+  <div class="ov-emoji" id="cel-emoji">🍰</div>
+  <div class="ov-title" id="cel-title">2 each!</div>
+  <div class="ov-sub"   id="cel-sub">Brilliant! 🌟</div>
+  <div class="ov-fact"  id="cel-fact"></div>
+  <button class="btn-next" id="cel-btn">Next ➡️</button>
+</div>
+
+<div class="overlay" id="tier-overlay">
+  <div class="ov-emoji" id="t-emoji">🌸</div>
+  <div class="ov-title" id="t-title">Level up! 🌟</div>
+  <div class="ov-sub"   id="t-sub">Ready for more? ✨</div>
+  <button class="btn-next" id="t-btn">Let's go! ✨</button>
+</div>
+
+<div class="overlay" id="win-overlay">
+  <div class="ov-emoji">🍰</div>
+  <div class="ov-title">Royal Sharing Star! 👑</div>
+  <div class="ov-sub" id="win-sub">You shared all the treats!</div>
+  <div class="ov-fact">Equal sharing is called DIVISION — you're a maths princess! 💫</div>
+  <button class="btn-next" onclick="startGame()">Play Again 🌸</button>
+</div>
+
+<script>
+// ── Audio ──────────────────────────────────────────────────────────────────────
+let audioCtx=null;
+function getAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function tone(f,type,d,v,del){
+  v=v||.18;del=del||0;
+  try{
+    const c=getAudio();
+    setTimeout(()=>{
+      try{
+        const o=c.createOscillator(),g=c.createGain();
+        o.connect(g);g.connect(c.destination);
+        o.type=type;o.frequency.value=f;
+        g.gain.setValueAtTime(v,c.currentTime);
+        g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+        o.start();o.stop(c.currentTime+d);
+      }catch(e){}
+    },del);
+  }catch(e){}
+}
+function playCorrect(){[523,659,784,1047].forEach((f,i)=>tone(f,'sine',.18,.2,i*70));}
+function playWrong()  {tone(260,'sawtooth',.18,.13);tone(210,'sawtooth',.14,.1,160);}
+function playTierUp() {[523,659,784,880,1047,1319].forEach((f,i)=>tone(f,'triangle',.28,.2,i*90));}
+function playWin()    {[523,659,784,1047,784,1047,1319,1047,1319,1568].forEach((f,i)=>tone(f,'sine',.3,.22,i*90));}
+
+// ── Pools ─────────────────────────────────────────────────────────────────────
+const POOLS = {
+  easy: [
+    {total:4,  friends:2, treat:'🍪', name:'cookies',  each:2},
+    {total:6,  friends:2, treat:'⭐', name:'stars',    each:3},
+    {total:8,  friends:2, treat:'💎', name:'gems',     each:4},
+    {total:10, friends:2, treat:'🌸', name:'flowers',  each:5},
+    {total:2,  friends:2, treat:'🎁', name:'gifts',    each:1},
+    {total:12, friends:2, treat:'🍓', name:'berries',  each:6},
+  ],
+  medium: [
+    {total:6,  friends:3, treat:'🧁', name:'cupcakes', each:2},
+    {total:9,  friends:3, treat:'🌟', name:'stars',    each:3},
+    {total:12, friends:3, treat:'🍬', name:'sweets',   each:4},
+    {total:15, friends:3, treat:'🫐', name:'berries',  each:5},
+    {total:3,  friends:3, treat:'🎀', name:'ribbons',  each:1},
+    {total:18, friends:3, treat:'🌺', name:'roses',    each:6},
+  ],
+  hard: [
+    {total:8,  friends:4, treat:'🍰', name:'cake slices', each:2},
+    {total:12, friends:4, treat:'🌺', name:'roses',    each:3},
+    {total:16, friends:4, treat:'💫', name:'sparkles', each:4},
+    {total:4,  friends:4, treat:'👑', name:'crowns',   each:1},
+    {total:20, friends:4, treat:'🍭', name:'lollipops',each:5},
+    {total:24, friends:4, treat:'🎵', name:'notes',    each:6},
+  ],
+};
+
+const TIERS = [
+  {label:'🌱 Easy',  cls:'tier-easy',   pool:'easy',
+   toastEmoji:'🌸',toastTitle:'3 princess friends! 🌟',
+   toastSub:'Brilliant sharing with 2 friends! Now share with 3 princess friends! 🎵'},
+  {label:'🌸 Medium',cls:'tier-medium', pool:'medium',
+   toastEmoji:'⭐', toastTitle:'Royal Share Queen! ✨',
+   toastSub:'Amazing! Now the trickiest shares — 4 princess friends! 👑'},
+  {label:'⭐ Hard',  cls:'tier-hard',   pool:'hard'},
+];
+
+const FRIEND_EMOJIS = ['👑','👸','🧚‍♀️','🌸'];
+
+const FACTS = [
+  'Sharing equally is called DIVISION! 🌟',
+  'When you split into 2 equal groups it\'s called HALVING! ✂️',
+  'Princess always shares — equal shares mean equal smiles! 💖',
+  'Maths superstars divide things equally just like you! 👑',
+  'Sharing is caring — equal sharing is super maths! 🌸',
+  'Each friend getting the same amount is FAIR SHARING! 🍰',
+];
+
+const PROMPTS = [
+  'How many does each princess get? 🍰',
+  'Share equally — how many each? 👑',
+  'Tap how many each royal friend receives! ✨',
+  'If Princess shares equally, how many each? 🌟',
+  'Equal sharing — tap the right number! 💫',
+  'How many for each princess friend? 🌸',
+  'Divide the treats equally — how many each? 🧁',
+];
+
+const CEL_MSGS = ['Brilliant! 🌟','You got it! 👑','Amazing! ✨','Superstar! ⭐','Perfect! 💎','Wonderful! 🌸','Exactly right! 🎉','Great maths! 🪄'];
+
+const TOTAL = 18;
+let round=0,score=0,locked=false,gameRounds=[],promptIdx=0,currentRound=null;
+
+function buildRounds(){
+  const rounds=[];
+  TIERS.forEach((tier,ti)=>{
+    const pool=[...POOLS[tier.pool]];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    pool.forEach(item=>rounds.push({item,tierIdx:ti}));
+  });
+  return rounds;
+}
+
+function startGame(){
+  ['win-overlay','tier-overlay','cel-overlay'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  round=0;score=0;locked=false;
+  promptIdx=Math.floor(Math.random()*PROMPTS.length);
+  gameRounds=buildRounds();
+  makeBgGems();
+  nextRound();
+}
+
+function nextRound(){
+  document.getElementById('cel-overlay').classList.remove('show');
+  if(round>=TOTAL){endGame();return;}
+  const prevTierIdx=round===0?-1:gameRounds[round-1].tierIdx;
+  round++;
+  const rd=gameRounds[round-1];
+  if(rd.tierIdx>prevTierIdx&&prevTierIdx>=0){
+    showTierOverlay(TIERS[rd.tierIdx],()=>renderRound(rd));
+  } else {
+    renderRound(rd);
+  }
+}
+
+function renderRound(rd){
+  locked=false;currentRound=rd;
+  promptIdx=(promptIdx+1)%PROMPTS.length;
+  document.getElementById('prompt').textContent=PROMPTS[promptIdx];
+
+  const tier=TIERS[rd.tierIdx];
+  const badge=document.getElementById('tier-badge');
+  badge.textContent=tier.label;badge.className='tier-badge '+tier.cls;
+  document.getElementById('score-label').textContent='⭐ '+score;
+  document.getElementById('round-label').textContent=round+' / '+TOTAL;
+  document.getElementById('progress-fill').style.width=((round-1)/TOTAL*100)+'%';
+
+  const item=rd.item;
+
+  // Treat grid
+  const count=item.total;
+  const sz=count<=6?'clamp(26px,7vw,36px)':count<=12?'clamp(20px,5.5vw,28px)':'clamp(16px,4.5vw,22px)';
+  document.getElementById('treat-label').textContent=count+' '+item.name;
+  const grid=document.getElementById('treat-grid');
+  grid.innerHTML='';
+  for(let i=0;i<count;i++){
+    const s=document.createElement('span');
+    s.className='treat-item';s.textContent=item.treat;
+    s.style.fontSize=sz;
+    grid.appendChild(s);
+  }
+
+  // Friends row
+  const fr=document.getElementById('friends-row');
+  fr.innerHTML='';
+  for(let i=0;i<item.friends;i++){
+    const s=document.createElement('span');
+    s.className='friend-em';s.textContent=FRIEND_EMOJIS[i%FRIEND_EMOJIS.length];
+    fr.appendChild(s);
+  }
+
+  // Choices — correct ± offset, filtered ≥1 and ≤10
+  const correct=item.each;
+  const wrongPool=[];
+  for(let d=-3;d<=3;d++){
+    if(d!==0&&correct+d>=1&&correct+d<=10)wrongPool.push(correct+d);
+  }
+  for(let i=wrongPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wrongPool[i],wrongPool[j]]=[wrongPool[j],wrongPool[i]];}
+  const opts=[
+    {n:correct,correct:true},
+    {n:wrongPool[0],correct:false},
+    {n:wrongPool[1],correct:false},
+  ];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  for(let i=0;i<3;i++){
+    const btn=document.getElementById('opt-'+i);
+    btn.querySelector('.choice-num').textContent=opts[i].n;
+    const isCorrect=opts[i].correct;
+    btn.className='choice-btn';
+    btn.onclick=()=>handleChoice(isCorrect,btn);
+  }
+
+  setTimeout(()=>{try{getAudio().resume();}catch(e){}tone(880,'sine',.1,.07);},150);
+}
+
+function handleChoice(isCorrect,btn){
+  if(locked)return;
+  try{getAudio().resume();}catch(e){}
+  if(isCorrect){
+    locked=true;score++;
+    btn.classList.add('correct');
+    playCorrect();
+    const rect=btn.getBoundingClientRect();
+    burst(rect.left+rect.width/2,rect.top+rect.height/2);
+    document.getElementById('score-label').textContent='⭐ '+score;
+    setTimeout(showCelebrate,800);
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    setTimeout(()=>btn.classList.remove('wrong'),460);
+  }
+}
+
+function showCelebrate(){
+  const item=currentRound.item;
+  document.getElementById('cel-emoji').textContent=item.treat;
+  document.getElementById('cel-title').textContent=item.each+' '+item.name+' each! 🎉';
+  document.getElementById('cel-sub').textContent=CEL_MSGS[Math.floor(Math.random()*CEL_MSGS.length)];
+  document.getElementById('cel-fact').textContent=FACTS[Math.floor(Math.random()*FACTS.length)];
+  document.getElementById('cel-btn').onclick=nextRound;
+  document.getElementById('cel-overlay').classList.add('show');
+  confetti(28);
+}
+
+function showTierOverlay(tier,cb){
+  document.getElementById('t-emoji').textContent=tier.toastEmoji;
+  document.getElementById('t-title').textContent=tier.toastTitle;
+  document.getElementById('t-sub').textContent=tier.toastSub||'Get ready! 🌟';
+  document.getElementById('t-btn').onclick=()=>{
+    document.getElementById('tier-overlay').classList.remove('show');cb();
+  };
+  document.getElementById('tier-overlay').classList.add('show');
+  playTierUp();confetti(42);
+}
+
+function endGame(){
+  playWin();confetti(60);setTimeout(()=>confetti(45),700);
+  document.getElementById('win-sub').textContent='You scored ⭐ '+score+' out of '+TOTAL+'! ✨';
+  document.getElementById('win-overlay').classList.add('show');
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('score-label').textContent='⭐ '+score;
+}
+
+function burst(cx,cy){
+  const cols=['#ffd700','#e040fb','#fff','#f48fb1','#80deea','#a5d6a7','#ce93d8','#ffe082'];
+  const ems=['✨','💫','⭐','🌟','💎','👑','🌸','💖','🍰','🍪','🧁','🍬','🎁','🌺'];
+  for(let i=0;i<28;i++){
+    const el=document.createElement('div');el.className='sp';
+    const a=Math.random()*Math.PI*2,dist=35+Math.random()*85,sz=7+Math.random()*10;
+    el.style.cssText=`left:${cx+Math.cos(a)*dist-sz/2}px;top:${cy+Math.sin(a)*dist-sz/2}px;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]};`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+  }
+  for(let i=0;i<16;i++){
+    const el=document.createElement('div');el.className='sp-em';
+    el.textContent=ems[i%ems.length];
+    el.style.cssText=`left:${cx+(Math.random()-.5)*130}px;top:${cy+(Math.random()-.5)*110}px;font-size:${16+Math.random()*12}px;`;
+    el.style.animationDelay=(Math.random()*.2)+'s';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1100);
+  }
+}
+
+function confetti(count){
+  const cols=['#e040fb','#ffd700','#fff','#f48fb1','#ce93d8','#b2ebf2','#a5d6a7','#ff8a65'];
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');el.className='cf';
+    const sz=6+Math.random()*10;
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]};animation-duration:${1.4+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3500);
+  }
+}
+
+function makeBgGems(){
+  document.querySelectorAll('.bg-gem').forEach(e=>e.remove());
+  const icons=['🍰','🍪','🧁','🌟','👑','🌸','💫','💎','🎵','🍬','🍓','⭐','🎁','🌺','💖','✨','🧚‍♀️','👸','🎀','🫐'];
+  for(let i=0;i<20;i++){
+    const el=document.createElement('div');el.className='bg-gem';
+    el.textContent=icons[i%icons.length];
+    el.style.left=(4+Math.random()*92)+'vw';
+    el.style.animationDuration=(10+Math.random()*14)+'s';
+    el.style.animationDelay=-(Math.random()*16)+'s';
+    document.body.appendChild(el);
+  }
+}
+
+startGame();
+</script>
+</body>
+</html>
