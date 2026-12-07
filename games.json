@@ -1015,7 +1015,7 @@
     "ageMin": 3,
     "ageMax": 6,
     "skill": "compound word recognition",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "category": "letters",
     "path": "games/085-compound-castle/index.html"
   },
@@ -1162,5 +1162,17 @@
     "version": "1.0.0",
     "category": "numbers",
     "path": "games/097-fair-shares/index.html"
+  },
+  {
+    "id": "098-princess-alligator",
+    "title": "Alligator Maths",
+    "description": "The hungry alligator always eats the bigger number! Tap the larger number on Easy, then choose the > or < symbol on Medium and Hard — 18 rounds across 3 tiers.",
+    "icon": "🐊",
+    "ageMin": 4,
+    "ageMax": 6,
+    "skill": "greater than / less than — number comparison with symbols",
+    "version": "1.0.0",
+    "category": "numbers",
+    "path": "games/098-princess-alligator/index.html"
   }
 ]

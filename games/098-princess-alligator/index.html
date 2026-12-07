@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Alligator Maths 🐊</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{
+      min-height:100vh;
+      background:linear-gradient(160deg,#003318 0%,#005c2b 50%,#001a10 100%);
+      font-family:'Fredoka One',Georgia,serif;
+      display:flex;flex-direction:column;align-items:center;
+      overflow:hidden;user-select:none;touch-action:manipulation;
+      padding-bottom:10px;
+    }
+
+    .bg-icon{position:fixed;pointer-events:none;opacity:.08;font-size:clamp(16px,4vw,26px);animation:bgFloat linear infinite;z-index:0;}
+    @keyframes bgFloat{0%{transform:translateY(110vh) rotate(0)}100%{transform:translateY(-15vh) rotate(360deg)}}
+
+    #header{
+      width:100%;display:flex;justify-content:space-between;align-items:center;
+      padding:clamp(8px,2vw,14px) clamp(12px,3.5vw,20px) 0;
+      flex-shrink:0;position:relative;z-index:1;
+    }
+    #tier-badge{font-size:clamp(12px,3vw,16px);padding:4px 12px;border-radius:20px;font-weight:bold;}
+    .tier-easy  {background:linear-gradient(135deg,#a5d6a7,#388e3c);color:#fff;}
+    .tier-medium{background:linear-gradient(135deg,#ffe082,#f57f17);color:#3e2000;}
+    .tier-hard  {background:linear-gradient(135deg,#ce93d8,#6a1b9a);color:#fff;}
+    #score-lbl{font-size:clamp(13px,3.2vw,18px);color:#ffd700;font-weight:bold;}
+    #round-lbl{font-size:clamp(12px,3vw,16px);color:rgba(255,255,255,.85);}
+
+    #progress-track{
+      width:calc(100% - clamp(24px,6vw,40px));height:7px;
+      background:rgba(255,255,255,.15);border-radius:99px;
+      margin:clamp(4px,1vw,8px) auto 0;overflow:hidden;position:relative;z-index:1;
+    }
+    #progress-fill{height:100%;background:linear-gradient(90deg,#69f0ae,#ffd700);border-radius:99px;transition:width .4s ease;width:0%;}
+
+    #prompt{
+      font-size:clamp(15px,4vw,22px);color:#fff;
+      text-shadow:0 2px 8px rgba(0,0,0,.5);text-align:center;
+      padding:clamp(6px,1.5vw,10px) 16px 0;
+      flex-shrink:0;position:relative;z-index:1;
+    }
+
+    /* Easy mode: show two numbers + tap the bigger one */
+    #easy-area{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:clamp(10px,2.5vw,18px);
+      padding:0 clamp(14px,3.5vw,22px);
+      width:100%;position:relative;z-index:1;
+    }
+    .num-row{display:flex;gap:clamp(16px,4vw,28px);align-items:center;justify-content:center;}
+    .num-btn{
+      min-width:clamp(100px,25vw,140px);min-height:clamp(100px,25vw,140px);
+      border-radius:24px;border:3px solid rgba(255,255,255,.3);
+      background:rgba(255,255,255,.1);cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:4px;box-shadow:0 4px 20px rgba(0,0,0,.3);
+      touch-action:manipulation;transition:transform .12s,border-color .12s;
+    }
+    .num-btn:active{transform:scale(.92);}
+    .num-big{font-size:clamp(44px,11vw,70px);color:#ffd700;line-height:1;}
+    .num-gems{font-size:clamp(10px,2.5vw,15px);color:rgba(255,255,255,.75);letter-spacing:1px;min-height:20px;text-align:center;max-width:120px;line-height:1.3;}
+    .num-btn.correct{border-color:#69f0ae;background:rgba(105,240,174,.2);animation:correctPop .5s ease-out;}
+    .num-btn.wrong  {animation:wobble .45s ease-out;border-color:rgba(255,80,80,.7);}
+
+    /* Medium/Hard mode: show two numbers + tap > or < */
+    #symbol-area{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:clamp(10px,2.5vw,18px);
+      padding:0 clamp(14px,3.5vw,22px);
+      width:100%;position:relative;z-index:1;
+    }
+    .compare-row{
+      display:flex;align-items:center;justify-content:center;
+      gap:clamp(10px,2.5vw,18px);
+    }
+    .num-display{
+      min-width:clamp(80px,20vw,110px);min-height:clamp(80px,20vw,110px);
+      border-radius:20px;border:2px solid rgba(255,255,255,.25);
+      background:rgba(255,255,255,.1);
+      display:flex;align-items:center;justify-content:center;
+      font-size:clamp(38px,10vw,60px);color:#ffd700;
+    }
+    .blank-sym{
+      font-size:clamp(32px,8vw,52px);color:rgba(255,255,255,.4);
+      min-width:clamp(40px,10vw,60px);text-align:center;
+    }
+    .sym-hint{font-size:clamp(11px,2.8vw,15px);color:#a5d6a7;text-align:center;max-width:300px;}
+    .sym-row{display:flex;gap:clamp(14px,3.5vw,24px);}
+    .sym-btn{
+      min-width:clamp(100px,24vw,130px);min-height:clamp(90px,22vw,120px);
+      border-radius:20px;border:3px solid rgba(255,255,255,.3);
+      background:rgba(255,255,255,.1);cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:6px;box-shadow:0 4px 20px rgba(0,0,0,.3);
+      touch-action:manipulation;transition:transform .12s;
+    }
+    .sym-btn:active{transform:scale(.91);}
+    .sym-char{font-size:clamp(44px,11vw,66px);color:#69f0ae;line-height:1;}
+    .sym-label{font-size:clamp(10px,2.5vw,14px);color:rgba(255,255,255,.8);}
+    .sym-btn.correct{border-color:#69f0ae;background:rgba(105,240,174,.2);animation:correctPop .5s ease-out;}
+    .sym-btn.wrong  {animation:wobble .45s ease-out;border-color:rgba(255,80,80,.7);}
+
+    @keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.08);box-shadow:0 0 30px rgba(105,240,174,.7)}100%{transform:scale(1)}}
+    @keyframes wobble{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}60%{transform:translateX(10px)}80%{transform:translateX(-5px)}}
+
+    .sp{position:fixed;pointer-events:none;z-index:50;animation:spOut .75s ease-out forwards;}
+    @keyframes spOut{0%{transform:scale(0);opacity:1}100%{transform:scale(1.6);opacity:0}}
+    .sp-dot{position:fixed;pointer-events:none;z-index:50;border-radius:50%;animation:dotFly .8s ease-out forwards;}
+    @keyframes dotFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.1);opacity:0}}
+    .cf{position:fixed;pointer-events:none;z-index:100;border-radius:3px;animation:cfFall linear forwards;}
+    @keyframes cfFall{0%{top:-20px;opacity:1;transform:rotate(0)}100%{top:110vh;opacity:.2;transform:rotate(720deg)}}
+
+    .overlay{
+      position:fixed;inset:0;z-index:99;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:clamp(8px,2vw,14px);text-align:center;padding:20px;
+      opacity:0;pointer-events:none;transition:opacity .35s;
+    }
+    .overlay.show{opacity:1;pointer-events:all;}
+
+    #cel-overlay{background:rgba(0,20,10,.92);}
+    .ov-icon{font-size:clamp(52px,13vw,80px);}
+    .ov-title{font-size:clamp(20px,5.5vw,36px);color:#69f0ae;}
+    .ov-equation{font-size:clamp(28px,7.5vw,52px);color:#ffd700;font-weight:bold;letter-spacing:4px;}
+    .ov-fact{font-size:clamp(11px,2.8vw,15px);color:#a5d6a7;max-width:320px;line-height:1.4;}
+    .btn-next{
+      padding:clamp(12px,3.5vw,18px) clamp(28px,7vw,48px);font-size:clamp(17px,4.5vw,24px);
+      border-radius:50px;border:none;background:linear-gradient(135deg,#69f0ae,#00c853);
+      color:#003311;font-weight:bold;cursor:pointer;font-family:inherit;
+      min-height:60px;min-width:160px;box-shadow:0 4px 16px rgba(105,240,174,.4);
+      touch-action:manipulation;
+    }
+
+    #tier-overlay{background:rgba(0,0,0,.85);}
+    .to-title{font-size:clamp(22px,6vw,40px);color:#69f0ae;text-shadow:0 0 20px #00c853;}
+    .to-sub{font-size:clamp(14px,3.8vw,20px);color:#fff;max-width:300px;line-height:1.3;}
+
+    #win-overlay{background:linear-gradient(160deg,#001a0a 0%,#003320 100%);}
+    #win-icon{font-size:clamp(68px,17vw,104px);animation:crownBounce 1.1s ease-in-out infinite;}
+    @keyframes crownBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+    .win-title{font-size:clamp(24px,6.5vw,42px);color:#ffd700;}
+    .win-sub{font-size:clamp(14px,3.8vw,20px);color:#a5d6a7;max-width:320px;line-height:1.3;}
+    .win-score{font-size:clamp(18px,4.5vw,28px);color:#69f0ae;font-weight:bold;}
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div id="tier-badge" class="tier-easy">🌱 Easy</div>
+  <div id="score-lbl">⭐ 0</div>
+  <div id="round-lbl">1 / 18</div>
+</div>
+<div id="progress-track"><div id="progress-fill"></div></div>
+<div id="prompt">Which number is BIGGER? 🐊</div>
+
+<!-- Easy: tap the bigger number -->
+<div id="easy-area">
+  <div class="num-row">
+    <button class="num-btn" id="btn-left">
+      <div class="num-big" id="num-left">3</div>
+      <div class="num-gems" id="gems-left">💚💚💚</div>
+    </button>
+    <button class="num-btn" id="btn-right">
+      <div class="num-big" id="num-right">7</div>
+      <div class="num-gems" id="gems-right">💚💚💚💚💚💚💚</div>
+    </button>
+  </div>
+</div>
+
+<!-- Medium/Hard: tap the right symbol -->
+<div id="symbol-area" style="display:none;">
+  <div class="compare-row">
+    <div class="num-display" id="sym-left">3</div>
+    <div class="blank-sym">❓</div>
+    <div class="num-display" id="sym-right">7</div>
+  </div>
+  <div class="sym-hint" id="sym-hint">The alligator 🐊 always eats the BIGGER number!</div>
+  <div class="sym-row">
+    <button class="sym-btn" id="btn-gt">
+      <div class="sym-char">&gt;</div>
+      <div class="sym-label">greater than</div>
+    </button>
+    <button class="sym-btn" id="btn-lt">
+      <div class="sym-char">&lt;</div>
+      <div class="sym-label">less than</div>
+    </button>
+  </div>
+</div>
+
+<!-- Celebrate overlay -->
+<div class="overlay" id="cel-overlay">
+  <div class="ov-icon" id="cel-icon">🐊</div>
+  <div class="ov-title" id="cel-title">Brilliant! 🌟</div>
+  <div class="ov-equation" id="cel-equation">3 &lt; 7</div>
+  <div class="ov-fact" id="cel-fact">The alligator's mouth opens toward the bigger number!</div>
+  <button class="btn-next" id="cel-btn">Next ➡️</button>
+</div>
+
+<!-- Tier overlay -->
+<div class="overlay" id="tier-overlay">
+  <div class="ov-icon" id="to-icon">🐊</div>
+  <div class="to-title" id="to-title">Easy done! 🎉</div>
+  <div class="to-sub" id="to-sub">Now try the &#62; and &#60; symbols!</div>
+  <button class="btn-next" id="tier-btn">Keep going! ➡️</button>
+</div>
+
+<!-- Win overlay -->
+<div class="overlay" id="win-overlay">
+  <div id="win-icon">🐊</div>
+  <div class="win-title">Champion! 👑</div>
+  <div class="win-sub">You know greater than and less than — just like a maths princess! ✨</div>
+  <div class="win-score" id="win-score">Score: 18 / 18 ⭐</div>
+  <button class="btn-next" onclick="startGame()">Play Again 🌸</button>
+</div>
+
+<script>
+'use strict';
+
+// ── Audio ──────────────────────────────────────────────────────────────────────
+var audioCtx=null;
+function getAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function tone(f,type,dur,vol,delay){
+  delay=delay||0;vol=vol||0.15;
+  try{
+    var c=getAudio(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=type||'sine';o.frequency.value=f;
+    var t0=c.currentTime+delay;
+    g.gain.setValueAtTime(vol,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.start(t0);o.stop(t0+dur);
+  }catch(e){}
+}
+function playCorrect(){[392,523,659,784,1047].forEach(function(f,i){tone(f,'sine',.18,.18,i*.07);});}
+function playWrong()  {tone(260,'sawtooth',.18,.12);setTimeout(function(){tone(210,'sawtooth',.14,.09);},160);}
+function playTierUp() {[392,494,587,784,1047].forEach(function(f,i){tone(f,'triangle',.25,.18,i*.09);});}
+function playWin()    {[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,'sine',.28,.2,i*.1);});}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+var round=0,score=0,locked=false;
+var TOTAL=18;
+// Tier 0: Easy (rounds 1-6): tap the bigger number, gem dots shown, small numbers 1-9
+// Tier 1: Medium (rounds 7-12): tap > or <, numbers 1-20
+// Tier 2: Hard (rounds 13-18): tap > or <, numbers 10-50 (multiples of 5 or round tens)
+var TIERS=[
+  {label:'🌱 Easy',  cls:'tier-easy',  name:'Easy'},
+  {label:'🌸 Medium',cls:'tier-medium',name:'Medium'},
+  {label:'⭐ Hard',  cls:'tier-hard',  name:'Hard'},
+];
+function getTierIdx(r){return r<=6?0:r<=12?1:2;}
+
+var PROMPTS_EASY=[
+  'Which number is BIGGER? 🐊',
+  'Tap the LARGER number! 👑',
+  'The alligator is hungry — which is more? 🐊',
+  'Point to the BIGGER one! ✨',
+  'Which number wins? ⭐',
+];
+var PROMPTS_SYM=[
+  'Tap the right symbol! 🐊',
+  'Greater than or less than? 👑',
+  'Which way does the alligator face? 🐊',
+  'Pick the right sign! ✨',
+  'What goes between these numbers? ⭐',
+];
+
+var SYM_HINTS=[
+  'The alligator 🐊 always eats the BIGGER number!',
+  'The open mouth faces the BIGGER number! 🐊',
+  '> means the left is bigger. < means the right is bigger!',
+  'Which way does the hungry alligator turn? 🐊',
+];
+
+var gamePlan=[];
+var curQ=null,promptIdx=0,symHintIdx=0;
+
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+
+function gemStr(n){
+  if(n<=10)return '💚'.repeat(n);
+  return '💚×'+n;
+}
+
+function buildPlan(){
+  var plan=[];
+  // Easy tier: 6 pairs, single-digit, clearly different (gap ≥ 2)
+  var easyPairs=shuffle([
+    [1,4],[2,5],[3,7],[1,6],[4,9],[2,8],
+    [3,6],[5,8],[1,9],[2,7],[4,7],[3,9]
+  ]).slice(0,6);
+  easyPairs.forEach(function(p){
+    var flip=Math.random()<.5;
+    plan.push({tier:0,left:flip?p[1]:p[0],right:flip?p[0]:p[1]});
+  });
+  // Medium tier: 6 pairs, numbers 1-20
+  var medPairs=shuffle([
+    [3,15],[8,12],[5,18],[7,14],[9,20],[4,11],
+    [6,13],[2,17],[10,16],[1,19],[8,15],[5,12]
+  ]).slice(0,6);
+  medPairs.forEach(function(p){
+    var flip=Math.random()<.5;
+    plan.push({tier:1,left:flip?p[1]:p[0],right:flip?p[0]:p[1]});
+  });
+  // Hard tier: 6 pairs, numbers 10-50
+  var hardPairs=shuffle([
+    [10,30],[15,25],[20,45],[35,50],[12,38],[22,47],
+    [10,40],[25,35],[15,42],[30,48],[11,33],[20,44]
+  ]).slice(0,6);
+  hardPairs.forEach(function(p){
+    var flip=Math.random()<.5;
+    plan.push({tier:2,left:flip?p[1]:p[0],right:flip?p[0]:p[1]});
+  });
+  return plan;
+}
+
+// ── Background ────────────────────────────────────────────────────────────────
+(function initBg(){
+  var icons=['🐊','✨','⭐','👑','🌸','💚','🌟','💫','🎀','🪄','🌺','💎','🌈','🔮','🌙','💖','🎆','🌿','🍀'];
+  for(var i=0;i<20;i++){
+    var el=document.createElement('div');
+    el.className='bg-icon';
+    el.textContent=icons[i%icons.length];
+    el.style.left=(3+Math.random()*94)+'vw';
+    el.style.animationDuration=(10+Math.random()*14)+'s';
+    el.style.animationDelay=-(Math.random()*18)+'s';
+    document.body.appendChild(el);
+  }
+})();
+
+// ── Game flow ──────────────────────────────────────────────────────────────────
+function startGame(){
+  ['cel-overlay','tier-overlay','win-overlay'].forEach(function(id){
+    document.getElementById(id).classList.remove('show');
+  });
+  round=0;score=0;locked=false;
+  promptIdx=Math.floor(Math.random()*PROMPTS_EASY.length);
+  symHintIdx=Math.floor(Math.random()*SYM_HINTS.length);
+  gamePlan=buildPlan();
+  nextRound();
+}
+
+function nextRound(){
+  document.getElementById('cel-overlay').classList.remove('show');
+  document.getElementById('tier-overlay').classList.remove('show');
+  if(round>=TOTAL){endGame();return;}
+  round++;locked=false;
+  updateHUD();
+  curQ=gamePlan[round-1];
+  var ti=curQ.tier;
+  if(round%2===0){
+    promptIdx=(promptIdx+1)%(ti===0?PROMPTS_EASY.length:PROMPTS_SYM.length);
+    symHintIdx=(symHintIdx+1)%SYM_HINTS.length;
+  }
+  if(ti===0){showEasy();}else{showSymbol();}
+}
+
+function updateHUD(){
+  var ti=getTierIdx(round);
+  var t=TIERS[ti];
+  var badge=document.getElementById('tier-badge');
+  badge.textContent=t.label;badge.className=t.cls;
+  document.getElementById('score-lbl').textContent='⭐ '+score;
+  document.getElementById('round-lbl').textContent=round+' / '+TOTAL;
+  document.getElementById('progress-fill').style.width=((round-1)/TOTAL*100)+'%';
+}
+
+function showEasy(){
+  document.getElementById('easy-area').style.display='flex';
+  document.getElementById('symbol-area').style.display='none';
+  var q=curQ;
+  document.getElementById('prompt').textContent=PROMPTS_EASY[promptIdx];
+  document.getElementById('num-left').textContent=q.left;
+  document.getElementById('num-right').textContent=q.right;
+  document.getElementById('gems-left').textContent=gemStr(q.left);
+  document.getElementById('gems-right').textContent=gemStr(q.right);
+  var bigger=q.left>q.right;
+  var bl=document.getElementById('btn-left');
+  var br=document.getElementById('btn-right');
+  bl.className='num-btn';br.className='num-btn';
+  bl.onclick=null;br.onclick=null;
+  bl.addEventListener('pointerdown',function(){handleEasyTap(bl,bigger,q);},{once:true});
+  br.addEventListener('pointerdown',function(){handleEasyTap(br,!bigger,q);},{once:true});
+}
+
+function showSymbol(){
+  document.getElementById('easy-area').style.display='none';
+  document.getElementById('symbol-area').style.display='flex';
+  var q=curQ;
+  document.getElementById('prompt').textContent=PROMPTS_SYM[promptIdx%PROMPTS_SYM.length];
+  document.getElementById('sym-left').textContent=q.left;
+  document.getElementById('sym-right').textContent=q.right;
+  document.getElementById('sym-hint').textContent=SYM_HINTS[symHintIdx];
+  // correct symbol: if left>right → >, else <
+  var correctGt=q.left>q.right;
+  var bGt=document.getElementById('btn-gt');
+  var bLt=document.getElementById('btn-lt');
+  bGt.className='sym-btn';bLt.className='sym-btn';
+  bGt.onclick=null;bLt.onclick=null;
+  bGt.addEventListener('pointerdown',function(){handleSymTap(bGt,correctGt,q);},{once:true});
+  bLt.addEventListener('pointerdown',function(){handleSymTap(bLt,!correctGt,q);},{once:true});
+}
+
+function handleEasyTap(btn,ok,q){
+  if(locked)return;
+  try{getAudio().resume();}catch(e){}
+  if(ok){
+    locked=true;score++;
+    btn.classList.add('correct');
+    playCorrect();
+    var r=btn.getBoundingClientRect();
+    sparkleBurst(r.left+r.width/2,r.top+r.height/2);
+    confetti(22);
+    updateHUD();
+    setTimeout(function(){showCelebrate(q);},600);
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    setTimeout(function(){btn.classList.remove('wrong');},460);
+    // re-attach listener after animation
+    setTimeout(function(){
+      if(!locked)btn.addEventListener('pointerdown',function(){handleEasyTap(btn,ok,q);},{once:true});
+    },500);
+  }
+}
+
+function handleSymTap(btn,ok,q){
+  if(locked)return;
+  try{getAudio().resume();}catch(e){}
+  if(ok){
+    locked=true;score++;
+    btn.classList.add('correct');
+    playCorrect();
+    var r=btn.getBoundingClientRect();
+    sparkleBurst(r.left+r.width/2,r.top+r.height/2);
+    confetti(22);
+    updateHUD();
+    setTimeout(function(){showCelebrate(q);},600);
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    setTimeout(function(){btn.classList.remove('wrong');},460);
+    setTimeout(function(){
+      if(!locked)btn.addEventListener('pointerdown',function(){handleSymTap(btn,ok,q);},{once:true});
+    },500);
+  }
+}
+
+function showCelebrate(q){
+  var tierIdx=getTierIdx(round);
+  var nextTierIdx=getTierIdx(round+1);
+  var isTierEnd=(round<TOTAL && nextTierIdx>tierIdx);
+
+  var sym=q.left>q.right?'>':'<';
+  var msgs=['Brilliant! 🌟','Superstar! ⭐','You got it! 👑','Amazing! ✨','Wonderful! 🌸','Perfect! 💎','Right on! 🐊','Maths queen! 👸'];
+  var facts=[
+    'The alligator\'s mouth always faces the BIGGER number! 🐊',
+    q.left+' '+sym+' '+q.right+' — '+q.left+(q.left>q.right?' is bigger':[' is smaller'])+' than '+q.right+'!',
+    sym==='>'?'Greater than (>) means the left number is bigger!':'Less than (<) means the right number is bigger!',
+    'The pointy end of the sign always points to the SMALLER number! 🐊',
+  ];
+  document.getElementById('cel-icon').textContent='🐊';
+  document.getElementById('cel-title').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  document.getElementById('cel-equation').textContent=q.left+' '+sym+' '+q.right;
+  document.getElementById('cel-fact').textContent=facts[Math.floor(Math.random()*facts.length)];
+  document.getElementById('cel-btn').onclick=isTierEnd?showTierOverlay:nextRound;
+  document.getElementById('cel-overlay').classList.add('show');
+}
+
+function showTierOverlay(){
+  document.getElementById('cel-overlay').classList.remove('show');
+  var nextTier=getTierIdx(round+1);
+  var msgs=[
+    {icon:'🌸',title:'Easy done! 🎉',sub:'Now use the > and < symbols — which way does the alligator face?'},
+    {icon:'⭐',title:'Medium done! 🎉',sub:'Now bigger numbers — 10, 20, 30, 50! Which is greater?'},
+  ];
+  var tm=msgs[nextTier-1];
+  document.getElementById('to-icon').textContent=tm.icon;
+  document.getElementById('to-title').textContent=tm.title;
+  document.getElementById('to-sub').textContent=tm.sub;
+  document.getElementById('tier-btn').onclick=nextRound;
+  document.getElementById('tier-overlay').classList.add('show');
+  playTierUp();confetti(42);
+}
+
+function endGame(){
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('win-score').textContent='Score: '+score+' / '+TOTAL+' ⭐';
+  document.getElementById('win-overlay').classList.add('show');
+  playWin();confetti(60);setTimeout(function(){confetti(42);},700);
+}
+
+// ── Particles ──────────────────────────────────────────────────────────────────
+function sparkleBurst(cx,cy){
+  var ems=['✨','💫','⭐','💎','👑','🌟','🌸','🐊','💚','🌈','🪄','🎆'];
+  var cols=['#69f0ae','#ffd700','#fff','#a5d6a7','#e040fb','#80d8ff'];
+  for(var i=0;i<26;i++){
+    var el=document.createElement('div');el.className='sp';
+    el.textContent=ems[i%ems.length];
+    var a=Math.random()*Math.PI*2,dist=30+Math.random()*90;
+    el.style.cssText='font-size:'+(14+Math.random()*14)+'px;left:'+(cx+Math.cos(a)*dist)+'px;top:'+(cy+Math.sin(a)*dist)+'px;animation-delay:'+(Math.random()*.12)+'s;';
+    document.body.appendChild(el);
+    (function(e){setTimeout(function(){e.remove();},850);})(el);
+  }
+  for(var j=0;j<22;j++){
+    var dot=document.createElement('div');dot.className='sp-dot';
+    var ang=Math.random()*Math.PI*2,dst=25+Math.random()*75,sz=5+Math.random()*9;
+    dot.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(cx-sz/2)+'px;top:'+(cy-sz/2)+'px;background:'+cols[j%cols.length]+';--tx:'+(Math.cos(ang)*dst)+'px;--ty:'+(Math.sin(ang)*dst)+'px;';
+    document.body.appendChild(dot);
+    (function(e){setTimeout(function(){e.remove();},900);})(dot);
+  }
+}
+
+function confetti(count){
+  var cols=['#69f0ae','#ffd700','#fff','#a5d6a7','#80d8ff','#e040fb','#ff8a65','#f48fb1'];
+  for(var i=0;i<count;i++){
+    var el=document.createElement('div');el.className='cf';
+    var sz=6+Math.random()*10,dur=1.4+Math.random()*2;
+    el.style.cssText='left:'+Math.random()*100+'vw;width:'+sz+'px;height:'+sz+'px;background:'+cols[i%cols.length]+';animation-duration:'+dur+'s;animation-delay:'+Math.random()*.5+'s;';
+    document.body.appendChild(el);
+    (function(e,d){setTimeout(function(){e.remove();},(d+.6)*1000+200);})(el,dur);
+  }
+}
+
+startGame();
+</script>
+</body>
+</html>
